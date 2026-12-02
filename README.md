@@ -4,6 +4,7 @@ EEP55C36 Computational Methods final project, **Track T (Telecommunications)**.
 Paper: O. Edfors, M. Sandell, J.-J. van de Beek, S. K. Wilson, P. O. Börjesson,
 "OFDM Channel Estimation by Singular Value Decomposition," *IEEE Trans. Commun.* 46(7), 931-939, 1998,
 [doi:10.1109/26.701321](https://doi.org/10.1109/26.701321).
+Technical report: [`report/report.pdf`](report/report.pdf) (LaTeX source in [`report/`](report/)).
 
 **Reproduced:** low-rank LMMSE estimation of one OFDM block from least-squares (LS) pilot estimates with
 unit-magnitude pilots, using an eigen-decomposition of the channel covariance (guide pages 1-3).
@@ -24,6 +25,7 @@ channels. The modification shrinks its eigenvalues toward their mean, `lam' = (1
 | Local checks | [`tests/test_checks.py`](tests/test_checks.py) |
 | Experiment runner / configs | [`run_experiments.py`](run_experiments.py), [`configs/`](configs/) |
 | Submitted results | [`results/final/`](results/final/) |
+| Technical report (PDF + LaTeX source) | [`report/`](report/) |
 | Decisions / commit plan | [`docs/progress.md`](docs/progress.md) |
 
 ## Method in brief
@@ -34,13 +36,50 @@ stay fixed; applying it costs O(N r) per block. Code uses row convention, `H_hat
 Assumption that can fail: the channel is zero-mean with covariance fixed between calibration and use (stress case changes it).
 Optimisation objective (MSE) is distinct from task quality (reported as NMSE = total error / total channel energy, **lower is better**).
 
-## Setup (tested: Linux x86_64, Python 3.13, numpy 2.5.3, matplotlib 3.11.2)
-```bash
+## Setup and quick start
+Commands are for **Windows PowerShell**; macOS/Linux differences are in the comments. Type one line at a time and wait for the prompt to
+return. Run everything from the **repository folder** (the one that contains `run_experiments.py`).
+
+**1. Get the code and enter the folder**
+```powershell
+git clone https://github.com/nit-b-s/Telecommunications-mini-project---OFDM-low-rank-channel-estimation
+cd Telecommunications-mini-project---OFDM-low-rank-channel-estimation
+git checkout v1.0-submission
+dir                                   # macOS/Linux: ls
+```
+`git checkout` prints a harmless "detached HEAD" notice. `dir` should list `README.md`, `requirements.txt`, `run_experiments.py` and the
+folders `src`, `tests`, `configs` and `results`. If `run_experiments.py` is missing, `cd` into the folder that contains it.
+
+**2. Create and activate a virtual environment, then install the requirements**
+```powershell
+python --version                      # Python 3 is needed (tested with 3.13)
 python -m venv .venv
-source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1            # macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
-| Command | Purpose | Time (2-core Xeon 2.1 GHz) | Output |
+The prompt then starts with `(.venv)`. `source .venv/bin/activate` only works on macOS/Linux, not in PowerShell. If PowerShell says
+*running scripts is disabled*, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and activate again. If `python` is not
+recognised, use `py` instead.
+
+**3. Run the checks, the smoke test and the full evaluation**
+```powershell
+python -m unittest discover -s tests -v
+python run_experiments.py --config configs/smoke.json
+python run_experiments.py --config configs/final.json
+```
+Expected: the checks end with `Ran 19 tests` and `OK`; each run prints a line beginning `wrote results` and a short table of the paired
+NMSE reduction of the modified method versus the baseline (positive means the modified method is better).
+
+**4. Look at the outputs**
+```powershell
+dir results\final
+start results\final\fig_overall.png   # macOS: open results/final/fig_overall.png   Linux: xdg-open ...
+```
+
+**Tested on:** Linux x86_64, Python 3.13, numpy 2.5.3, matplotlib 3.11.2 (full runs); the 19 local checks were also run on Windows
+(PowerShell). The submitted version is the Git tag `v1.0-submission` (its full commit hash is given in the course submission).
+
+| Command | Purpose | Time (2-core Xeon 2.1 GHz, Linux) | Output |
 |---|---|---|---|
 | `python -m unittest discover -s tests -v` | 19 local checks | < 1 s | "OK" |
 | `python run_experiments.py --config configs/smoke.json` | quick run, both methods | ~2 s | `results/smoke/` |
@@ -81,10 +120,12 @@ Mean test NMSE (lower is better), `sigma^2 = 0.1`:
 - **No gain or tiny loss** at `S = 32, 128`: differences are within about +/-0.3%; at `S = 128` the modified method is slightly worse in most
   replicates (CI excludes zero, magnitude ~0.05%), consistent with the validation-tuned alpha adding selection noise when the sample covariance is already accurate.
   At `S = 32` it is slightly worse than the `tuned_loading` control (-0.1 to -0.9%).
-- **Stress case:** both methods are far from the oracle (about 0.16 vs 0.015) because calibration never saw the new delays; shrinkage
+- **Ablation:** at `S = 8`, `sigma^2 = 0.1`, shrinkage without the rank cut gives NMSE 0.0355, the baseline 0.0405 and the full method
+  0.0137, so both parts are needed.
+- **Stress case:** both methods are far from the oracle (about 0.16 vs 0.015) and worse than plain LS (about 0.10) because calibration never saw the new delays; shrinkage
   helps only at `S = 8` (19.5%) and does not repair the mismatch. Do not claim robustness from this method.
 - **Cost:** setup time of baseline and modified is the same within noise (one `eigh`; shrinkage only edits eigenvalues). Per-block apply at `N = 256`:
-  about 0.8 us (rank 8) vs 5.9 us (dense LMMSE).
+  about 0.8 us (rank 8) vs about 6 us (dense LMMSE); timings depend on the machine.
 - Interpretation (not proven here): with `S = 8` calibration channels from an 8-path model, the sample covariance spans the true signal subspace
   almost surely, so the gain presumably comes from noisy eigenvalue estimates rather than wrong directions.
 
@@ -97,4 +138,3 @@ Synthetic Gaussian channel with known `sigma^2`; clean calibration channels (pri
   matrices," *J. Multivariate Analysis* 88(2), 365-411, 2004 (here alpha is chosen by validation, not by their formula).
 - Only NumPy/Matplotlib are used; no external channel-estimation code. No data other than the generator in `src/data.py`.
 - AI assistance statement: Some parts of the code, tests, and configs were written with help from Claude Code. However, I took time to understand each piece of code and its implementation in detail. I also took its help in the steps to follow to create this project. I selected this project to further my understanding of the telecommunications field and OFDM and its implementation, even though the other project choices would probably have been easier for me.
-  
