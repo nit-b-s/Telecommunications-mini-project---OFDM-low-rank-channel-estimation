@@ -96,5 +96,5 @@ Synthetic Gaussian channel with known `sigma^2`; clean calibration channels (pri
 - Edfors et al. 1998 (above). Shrinkage idea: O. Ledoit and M. Wolf, "A well-conditioned estimator for large-dimensional covariance
   matrices," *J. Multivariate Analysis* 88(2), 365-411, 2004 (here alpha is chosen by validation, not by their formula).
 - Only NumPy/Matplotlib are used; no external channel-estimation code. No data other than the generator in `src/data.py`.
-- **Assistance statement: EDIT THIS before submission.** This scaffold (code, tests, configs, README) was drafted with Claude (Anthropic).
-  State exactly which parts you wrote, modified and verified yourself, and follow the course's generative-AI policy.
+- AI assistance statement: The code, tests, and configs were written with help from Claude Code. However, I took time to understand each piece of code and its implementation in detail. I selected this project to further my understanding of the telecommunications field and OFDM and its implementation, even though the other project choices would probably have been easier for me.
+  
