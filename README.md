@@ -37,7 +37,7 @@ Assumption that can fail: the channel is zero-mean with covariance fixed between
 Optimisation objective (MSE) is distinct from task quality (reported as NMSE = total error / total channel energy, **lower is better**).
 
 ## Setup and quick start
-Commands are for **Windows PowerShell**; macOS/Linux differences are in the comments. Type one line at a time and wait for the prompt to
+Commands are shown for **Windows PowerShell** and for **Linux/macOS**; steps 1 and 3 are identical on both (`dir` becomes `ls`). Type one line at a time and wait for the prompt to
 return. Run everything from the **repository folder** (the one that contains `run_experiments.py`).
 
 **1. Get the code and enter the folder**
@@ -51,15 +51,24 @@ dir                                   # macOS/Linux: ls
 folders `src`, `tests`, `configs` and `results`. If `run_experiments.py` is missing, `cd` into the folder that contains it.
 
 **2. Create and activate a virtual environment, then install the requirements**
+
+Windows (PowerShell):
 ```powershell
 python --version                      # Python 3 is needed (tested with 3.13)
 python -m venv .venv
-.venv\Scripts\Activate.ps1            # macOS/Linux: source .venv/bin/activate
+.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
-The prompt then starts with `(.venv)`. `source .venv/bin/activate` only works on macOS/Linux, not in PowerShell. If PowerShell says
-*running scripts is disabled*, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and activate again. If `python` is not
-recognised, use `py` instead.
+Linux / macOS (terminal):
+```bash
+python3 --version                     # Python 3 is needed (tested with 3.13)
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+The prompt then starts with `(.venv)`. `source .venv/bin/activate` only works on Linux/macOS, not in PowerShell. If PowerShell says
+*running scripts is disabled*, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and activate again. On Windows, if `python`
+is not recognised, use `py` instead. On Linux, if `venv` is missing, install it first (Debian/Ubuntu: `sudo apt install python3-venv`).
 
 **3. Run the checks, the smoke test and the full evaluation**
 ```powershell
@@ -71,9 +80,16 @@ Expected: the checks end with `Ran 19 tests` and `OK`; each run prints a line be
 NMSE reduction of the modified method versus the baseline (positive means the modified method is better).
 
 **4. Look at the outputs**
+
+Windows (PowerShell):
 ```powershell
 dir results\final
-start results\final\fig_overall.png   # macOS: open results/final/fig_overall.png   Linux: xdg-open ...
+start results\final\fig_overall.png
+```
+Linux / macOS (terminal):
+```bash
+ls results/final
+xdg-open results/final/fig_overall.png     # macOS: open results/final/fig_overall.png
 ```
 
 **Tested on:** Linux x86_64, Python 3.13, numpy 2.5.3, matplotlib 3.11.2 (full runs); the 19 local checks were also run on Windows
